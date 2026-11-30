@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Маме</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            background: #05060f;
+            background-image: 
+                radial-gradient(circle at 50% 30%, rgba(120, 80, 200, 0.15), transparent 60%),
+                radial-gradient(circle at 20% 80%, rgba(255, 92, 138, 0.1), transparent 50%);
+            color: #fff;
+            font-family: Georgia, serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+            overflow: hidden;
+        }
+
+        h1 { font-size: 48px; color: #ff9ec4; margin-bottom: 15px; letter-spacing: 2px; }
+        p { color: #b8a8c8; font-size: 20px; font-style: italic; letter-spacing: 1px; margin-bottom: 40px; }
+
+        /* ===== ЭКРАН 1: КОРОБКА ===== */
+        .подарок { background: transparent; border: none; cursor: pointer; padding: 20px; animation: покачивание 2.5s ease-in-out infinite; transition: transform 0.3s; }
+                .подарок {
+            /* ... твои стили ... */
+            will-change: transform; /* Подсказка браузеру, что элемент будет двигаться */
+        }
+        .подарок:hover { transform: scale(1.12); }
+        .коробка { position: relative; width: 140px; height: 120px; background: linear-gradient(160deg, #ff5c8a, #c93a63); border-radius: 10px; }
+        .крышка { position: absolute; top: -18px; left: -10px; right: -10px; height: 28px; background: linear-gradient(160deg, #ff85a8, #d64a75); border-radius: 8px; box-shadow: 0 6px 15px rgba(0, 0, 0, 0.35), inset 0 4px 10px rgba(255, 255, 255, 0.2); }
+        .лента-вертикаль { position: absolute; top: 0; bottom: 0; left: 50%; width: 18px; margin-left: -9px; background: linear-gradient(180deg, #fff8e7, #ffe4b5); }
+        .лента-горизонт { position: absolute; left: 0; right: 0; top: 50%; height: 18px; margin-top: -9px; background: linear-gradient(180deg, #fff8e7, #ffe4b5); }
+        .бантик { position: absolute; top: -55px; left: 50%; transform: translateX(-50%); font-size: 54px; }
+        @keyframes покачивание { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+        /* ===== ЭКРАНЫ ===== */
+        .экран2, .экран3, .экран4 { display: none; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100vh; }
+        
+        /* ===== МЕНЮ (Экран 2) ===== */
+        .меню { display: flex; justify-content: center; align-items: flex-end; gap: 40px; margin-top: 30px; flex-wrap: wrap; }
+        .предмет { display: flex; flex-direction: column; align-items: center; transition: transform 0.3s ease; cursor: pointer; background: transparent; border: none; padding: 10px; }
+        .предмет:hover { transform: translateY(-10px) scale(1.05); }
+
+        /* ===== РАДИО (Экран 3) ===== */
+        .большое-радио { width: 90%; max-width: 600px; height: 400px; background: linear-gradient(135deg, #2a1b38, #150d1f); border: 4px solid #ff5c8a; border-radius: 20px; box-shadow: 0 0 50px rgba(255, 92, 138, 0.4), inset 0 0 30px rgba(0, 0, 0, 0.8); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; position: relative; margin-bottom: 40px; }
+        .большое-радио h2 { font-size: 32px; color: #ff9ec4; margin-bottom: 20px; font-weight: normal; }
+        .ползунок-контейнер { width: 80%; height: 60px; background: #1f1429; border-radius: 30px; border: 2px solid #4a3560; position: relative; display: flex; align-items: center; padding: 0 10px; margin-bottom: 30px; }
+        .ползунок { width: 100%; -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; outline: none; }
+        .ползунок::-webkit-slider-runnable-track { height: 4px; background: #4a3560; border-radius: 2px; }
+        .ползунок::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; border-radius: 50%; background: #ff5c8a; margin-top: -13px; box-shadow: 0 0 15px #ff5c8a; transition: transform 0.1s; }
+        .ползунок::-webkit-slider-thumb:hover { transform: scale(1.1); }
+        
+        .частота-экран { font-family: 'Courier New', Courier, monospace; font-size: 40px; color: #ff9ec4; text-shadow: 0 0 10px #ff5c8a; margin-bottom: 20px; background: #000; padding: 10px 30px; border-radius: 10px; border: 1px solid #333; }
+        
+        .кнопка-назад { background: transparent; border: 2px solid #ff5c8a; color: #ff9ec4; padding: 12px 40px; border-radius: 30px; cursor: pointer; font-size: 20px; transition: all 0.3s; font-family: Georgia, serif; }
+        .кнопка-назад:hover { background: #ff5c8a; color: #05060f; }
+
+        .большое-радио.настроено { border-color: #00ffcc; box-shadow: 0 0 50px rgba(0, 255, 204, 0.4), inset 0 0 30px rgba(0, 0, 0, 0.8); }
+        .большое-радио.настроено .частота-экран { color: #00ffcc; text-shadow: 0 0 10px #00ffcc; }
+        .большое-радио.настроено .ползунок::-webkit-slider-thumb { background: #00ffcc; box-shadow: 0 0 15px #00ffcc; }
+
+        /* ===== МИНИ-РАДИО (в меню) ===== */
+        .мини-радио { width: 140px; height: 90px; background: linear-gradient(135deg, #2a1b38, #150d1f); border: 2px solid #ff5c8a; border-radius: 10px; box-shadow: 0 0 15px rgba(255, 92, 138, 0.3); display: flex; align-items: center; padding: 10px; gap: 10px; transition: all 0.3s; }
+        .мини-динамик { width: 40px; height: 60px; background: radial-gradient(circle, #4a3560 1.5px, transparent 1.5px); background-size: 6px 6px; border-radius: 5px; border: 1px solid #4a3560; }
+        .мини-панель { flex-grow: 1; height: 60px; background: #1f1429; border-radius: 5px; border: 1px solid #4a3560; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .мини-ползунок { width: 70%; height: 2px; background: #4a3560; margin-bottom: 10px; }
+        .мини-светодиод { width: 8px; height: 8px; background: #4a3560; border-radius: 50%; transition: all 0.3s; }
+
+        /* ===== МИНИ-ГИТАРА (в меню) ===== */
+        .мини-гитара {
+            width: 80px;
+            height: auto;
+            filter: drop-shadow(0 0 10px rgba(255, 92, 138, 0.4));
+            transition: transform 0.3s ease, filter 0.3s ease;
+            transform: rotate(10deg);
+        }
+
+        .предмет:hover .мини-гитара {
+            transform: rotate(10deg) scale(1.1);
+            filter: drop-shadow(0 0 20px rgba(255, 92, 138, 0.8)); 
+        }
+
+        /* ===== КОНВЕРТ ===== */
+        .конверт { position: relative; width: 140px; height: 100px; background: #2a1b38; border: 2px solid #ff5c8a; border-radius: 8px; overflow: hidden; }
+        .клапан { position: absolute; top: 0; left: 0; width: 0; height: 0; border-left: 70px solid transparent; border-right: 70px solid transparent; border-top: 55px solid #3d2850; transition: transform 0.6s ease-in-out; transform-origin: top; z-index: 2; }
+        .письмо { position: absolute; top: 15px; left: 5px; right: 5px; bottom: 5px; background: #5b327e; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #2a1b38; font-size: 14px; font-style: italic; font-weight: bold; z-index: 1; transition: transform 0.6s ease-in-out; }
+        .открыт .клапан { transform: rotateX(180deg); }
+        .открыт .письмо { transform: translateY(-15px); }
+
+        /* ===== ЭКРАН 5: ПИСЬМО ===== */
+        .экран5 {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+            background: rgba(5, 6, 15, 0.95);
+            z-index: 100;
+        }
+
+        .письмо-текст {
+            width: 100%;
+            max-width: 750px; /* Ширина по самой длинной строке */
+            height: 60vh; /* Фиксированная высота (60% от высоты экрана) */
+            overflow-y: auto; /* Если текст не влезет, появится скролл */
+            text-align: left;
+            padding: 40px;
+            background: rgba(42, 27, 56, 0.6);
+            border: 1px solid #ff5c8a;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(255, 92, 138, 0.2);
+            box-sizing: border-box; /* Чтобы паддинги не увеличивали общий размер */
+        }
+
+        /* Стили для пустых абзацев, которые будет заполнять JS */
+        .письмо-текст p {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #fff;
+            font-style: normal;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+            min-height: 1.6em; /* Чтобы верстка не прыгала, пока текст пустой */
+        }
+
+        .подпись-письма {
+            text-align: right;
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            font-size: 22px !important;
+            color: #ff9ec4 !important;
+            margin-top: 30px;
+        }
+
+                /* ===== АДАПТИВ ДЛЯ ТЕЛЕФОНОВ ===== */
+        @media (max-width: 768px) {
+            h1 { font-size: 32px; }
+            p { font-size: 16px; margin-bottom: 20px; }
+            
+            /* Коробка на телефоне должна быть крупнее */
+            .коробка { width: 180px; height: 160px; }
+            .крышка { height: 35px; top: -22px; left: -12px; right: -12px; }
+            .лента-вертикаль { width: 24px; margin-left: -12px; }
+            .лента-горизонт { height: 24px; margin-top: -12px; }
+            .бантик { font-size: 70px; top: -70px; }
+
+            /* Меню: предметы встают в столбик, чтобы не сплющивались */
+            .меню { flex-direction: column; gap: 30px; align-items: center; }
+            
+            /* Радио, гитара и конверт в меню тоже делаем больше */
+            .мини-радио { width: 180px; height: 110px; }
+            .мини-гитара { width: 100px; height: auto; }
+            .конверт { width: 180px; height: 130px; }
+            .клапан { border-left: 90px solid transparent; border-right: 90px solid transparent; border-top: 70px solid #3d2850; }
+            
+            /* Экран письма на телефоне */
+            .письмо-текст { padding: 20px; height: 65vh; }
+            .письмо-текст p { font-size: 16px; }
+            .подпись-письма { font-size: 18px !important; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- ЭКРАН 1 -->
+    <div class="экран1" id="экран1" style="display: flex; flex-direction: column; align-items: center;">
+        <h1>С днём рождения!</h1>
+        <p>Открывай скорее!</p>
+        <button id="подарок" class="подарок">
+            <div class="коробка">
+                <div class="крышка"></div>
+                <div class="лента-вертикаль"></div>
+                <div class="лента-горизонт"></div>
+                <div class="бантик">🎀</div>
+            </div>
+        </button>
+    </div>
+
+    <!-- ЭКРАН 2: МЕНЮ -->
+    <div class="экран2" id="экран2">
+        <h1 id="заголовок_экран2">Выбирай!</h1>
+        
+        <div class="меню">
+            <!-- РАДИО в меню -->
+            <div class="предмет" id="радио_кнопка">
+                <div class="мини-радио">
+                    <div class="мини-динамик"></div>
+                    <div class="мини-панель">
+                        <div class="мини-ползунок"></div>
+                        <div class="мини-светодиод"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ГИТАРА в меню -->
+            <div class="предмет" id="гитара_кнопка">
+                <div class="мини-гитара">
+                    <svg viewBox="0 0 100 250" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="42" y="20" width="16" height="130" fill="#d2a679" stroke="#8b5a2b" stroke-width="2"/>
+                        <line x1="42" y1="40" x2="58" y2="40" stroke="#8b5a2b" stroke-width="1"/>
+                        <line x1="42" y1="60" x2="58" y2="60" stroke="#8b5a2b" stroke-width="1"/>
+                        <line x1="42" y1="80" x2="58" y2="80" stroke="#8b5a2b" stroke-width="1"/>
+                        <line x1="42" y1="100" x2="58" y2="100" stroke="#8b5a2b" stroke-width="1"/>
+                        <line x1="42" y1="120" x2="58" y2="120" stroke="#8b5a2b" stroke-width="1"/>
+                        <path d="M 42 20 L 40 5 L 60 5 L 58 20 Z" fill="#1a1a1a" stroke="#333" stroke-width="1"/>
+                        <circle cx="38" cy="10" r="3" fill="#ccc"/>
+                        <circle cx="38" cy="18" r="3" fill="#ccc"/>
+                        <circle cx="62" cy="10" r="3" fill="#ccc"/>
+                        <circle cx="62" cy="18" r="3" fill="#ccc"/>
+                        <path d="M 30 150 C 10 160, 5 200, 15 230 C 20 245, 35 250, 50 250 C 65 250, 80 245, 85 230 C 95 200, 90 160, 70 150 C 65 140, 60 140, 58 145 C 55 150, 45 150, 42 145 C 40 140, 35 140, 30 150 Z" fill="#1a1a1a" stroke="#000" stroke-width="2"/>
+                        <path d="M 35 160 C 25 165, 20 190, 25 210 C 30 220, 40 225, 50 225 C 60 225, 70 220, 75 210 C 80 190, 75 165, 65 160 C 60 155, 55 155, 50 160 C 45 155, 40 155, 35 160 Z" fill="#8b2a2a" opacity="0.8"/>
+                        <rect x="40" y="175" width="20" height="8" fill="#eee" rx="2"/>
+                        <rect x="40" y="190" width="20" height="8" fill="#eee" rx="2"/>
+                        <circle cx="70" cy="195" r="3" fill="#fff"/>
+                        <circle cx="75" cy="205" r="3" fill="#fff"/>
+                        <line x1="45" y1="20" x2="45" y2="240" stroke="#ccc" stroke-width="0.5" opacity="0.6"/>
+                        <line x1="48" y1="20" x2="48" y2="240" stroke="#ccc" stroke-width="0.5" opacity="0.6"/>
+                        <line x1="52" y1="20" x2="52" y2="240" stroke="#ccc" stroke-width="0.5" opacity="0.6"/>
+                        <line x1="55" y1="20" x2="55" y2="240" stroke="#ccc" stroke-width="0.5" opacity="0.6"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- КОНВЕРТ в меню -->
+            <div class="предмет" id="конверт_кнопка">
+                <div class="конверт" id="конверт">
+                    <div class="клапан"></div>
+                    <div class="письмо">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 3: БОЛЬШОЕ РАДИО -->
+    <div class="экран3" id="экран3">
+        <div class="большое-радио" id="большое_радио">
+            <h2 id="текст_радио">Настрой волну</h2>
+            <div class="частота-экран" id="частота_экран">101.0 FM</div>
+            <div class="ползунок-контейнер">
+                <input type="range" min="0" max="100" value="0" class="ползунок" id="ползунок">
+            </div>
+        </div>
+        <button class="кнопка-назад" id="кнопка_назад_радио">← Назад</button>
+    </div>
+
+    <!-- ЭКРАН 4: ГИТАРА (Заглушка) -->
+    <div class="экран4" id="экран4">
+        <h1 id="заголовок_гитары">Место для твоей мелодии</h1>
+        <div class="гитара-место">🎸</div>
+        <button class="кнопка-назад" id="кнопка_назад_гитара">← Назад</button>
+    </div>
+
+        <!-- ЭКРАН 5: ПИСЬМО -->
+    <div class="экран5" id="экран5">
+                <div class="письмо-текст" id="письмо-текст">
+            <p></p>
+            <p></p>
+            <p></p>
+            <p></p>
+            <p class="подпись-письма"></p>
+        </div>
+        <button class="кнопка-назад" id="кнопка_назад_письмо" style="margin-top: 30px;">← В меню</button>
+    </div>
+
+    <!-- АУДИО -->
+    <audio id="песня" src="song.mp3"></audio>
+
+<script>
+    // Находим элементы
+    const подарок = document.getElementById("подарок");
+    const экран1 = document.getElementById("экран1");
+    const экран2 = document.getElementById("экран2");
+    const экран3 = document.getElementById("экран3");
+    const экран4 = document.getElementById("экран4");
+    
+    const радио_кнопка = document.getElementById("радио_кнопка");
+    const большое_радио = document.getElementById("большое_радио");
+    const ползунок = document.getElementById("ползунок");
+    const частота_экран = document.getElementById("частота_экран");
+    const текст_радио = document.getElementById("текст_радио");
+    
+    const гитара_кнопка = document.getElementById("гитара_кнопка");
+    const конверт_кнопка = document.getElementById("конверт_кнопка");
+    const конверт = document.getElementById("конверт");
+    
+    const песня = document.getElementById("песня");
+    
+    // Находим мини-радио для управления огоньком
+    const мини_радио = document.querySelector(".мини-радио");
+    const мини_светодиод = document.querySelector(".мини-светодиод");
+
+    // === ШУМ ===
+    let audioCtx, noiseSource, gainNode, isNoisePlaying = false;
+
+    function startNoise() {
+        if (isNoisePlaying) return;
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const bufferSize = audioCtx.sampleRate * 2;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        noiseSource = audioCtx.createBufferSource();
+        noiseSource.buffer = buffer;
+        noiseSource.loop = true;
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = 0.05;
+        noiseSource.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        noiseSource.start();
+        isNoisePlaying = true;
+    }
+
+    function stopNoise() {
+        if (!isNoisePlaying) return;
+        noiseSource.stop();
+        noiseSource.disconnect();
+        isNoisePlaying = false;
+    }
+
+    // === ПЕРЕХОДЫ ===
+    подарок.addEventListener("click", function () {
+        экран1.style.display = "none";
+        экран2.style.display = "flex";
+    });
+
+    радио_кнопка.addEventListener("click", function () {
+        экран2.style.display = "none";
+        экран3.style.display = "flex";
+        
+        if (!песня.paused) {
+            большое_радио.classList.add("настроено");
+            текст_радио.textContent = "Волна поймана! Можешь выходить 🎵";
+            ползунок.value = 70;
+            stopNoise();
+        } else {
+            большое_радио.classList.remove("настроено");
+            текст_радио.textContent = "Настрой волну";
+            ползунок.value = 0;
+            частота_экран.textContent = "101.0 FM";
+            startNoise();
+        }
+    });
+
+    let настроено = false;
+
+    ползунок.addEventListener("input", function () {
+        const значение = parseInt(ползунок.value);
+        частота_экран.textContent = (101 + значение / 10).toFixed(1) + " FM";
+
+        if (значение > 60 && значение < 80) {
+            if (!настроено) {
+                настроено = true;
+                большое_радио.classList.add("настроено");
+                текст_радио.textContent = "Волна поймана! Можешь выходить 🎵";
+                
+                stopNoise();
+                песня.volume = 0.5;
+                песня.play();
+                
+                // Включаем огонек на мини-радио в меню
+                мини_радио.style.boxShadow = "0 0 20px rgba(255, 92, 138, 0.8)";
+                мини_светодиод.style.boxShadow = "0 0 15px #00ffcc";
+                мини_светодиод.style.background = "#00ffcc";
+            }
+        } else {
+            if (настроено) {
+                настроено = false;
+                большое_радио.classList.remove("настроено");
+                текст_радио.textContent = "Настрой волну";
+                
+                песня.pause();
+                песня.currentTime = 0;
+                startNoise();
+                
+                // Выключаем огонек на мини-радио
+                мини_радио.style.boxShadow = "0 0 15px rgba(255, 92, 138, 0.3)";
+                мини_светодиод.style.boxShadow = "none";
+                мини_светодиод.style.background = "#4a3560";
+            }
+        }
+    });
+
+    document.getElementById("кнопка_назад_радио").addEventListener("click", function () {
+        stopNoise();
+        экран3.style.display = "none";
+        экран2.style.display = "flex";
+    });
+
+    гитара_кнопка.addEventListener("click", function () {
+        песня.pause();
+        настроено = false;
+        большое_радио.classList.remove("настроено");
+        
+        // Гасим огонек радио при переходе на гитару
+        мини_радио.style.boxShadow = "0 0 15px rgba(255, 92, 138, 0.3)";
+        мини_светодиод.style.boxShadow = "none";
+        мини_светодиод.style.background = "#4a3560";
+        
+        экран2.style.display = "none";
+        экран4.style.display = "flex";
+    });
+
+    document.getElementById("кнопка_назад_гитара").addEventListener("click", function () {
+        экран4.style.display = "none";
+        экран2.style.display = "flex";
+    });
+
+    // 7. Конверт
+    конверт_кнопка.addEventListener("click", function () {
+        конверт.classList.add("открыт");
+        
+        setTimeout(function () {
+            экран2.style.display = "none";
+            экран5.style.display = "flex";
+            
+            // Запускаем печать текста
+            начатьПечать();
+        }, 500); 
+    });
+
+    // 8. Кнопка Назад из письма
+    document.getElementById("кнопка_назад_письмо").addEventListener("click", function () {
+        экран5.style.display = "none";
+        экран2.style.display = "flex";
+        конверт.classList.remove("открыт"); // Закрываем конверт обратно
+    });
+
+        // === ЭФФЕКТ ПЕЧАТНОЙ МАШИНКИ ===
+    const текстПисьма = [
+        "Мамочка, с днём рождения!",
+        "Я часто думаю о том, как мне повезло, ведь у меня такая офигенная мама. Мне очень дорого все время, которое мы проводим вместе. Ты очень много делаешь для меня, я всё очень ценю. Всегда оставайся такой же доброй, весёлой, крутой и в то же время нежной, какая ты сейчас.",
+        "Я бы хотела тебе пожелать, чтобы ты больше времени уделяла себе, могла больше себе позволять того, что хотела бы, меньше волновалась по мелочам. Чтобы неудачи обходили стороной, не портили твоё настроение, и чтобы твоя прекрасная улыбка не сходила с твоего лица. Еще желаю тебе крепкого здоровья, чтобы ты не забивала на него. Счастья тебе, исполнения всех желаний и как можно меньше стресса.",
+        "И пожалуйста, никогда не думай, что ты никому не нужна. Ты самая лучшая в мире мама, я тебя очень сильно люблю. Спасибо, что всегда веришь в меня. Спасибо за то, что терпишь мои выбрыки и плохое настроение. Спасибо за помощь и твои старания. Спасибо тебе за всё-всё.",
+        "С любовью, твоя дооочка:))"
+    ];
+
+    let печатает = false; // Защита, чтобы не запускалось дважды
+
+    async function начатьПечать() {
+        if (печатает) return;
+        печатает = true;
+
+        const параграфы = document.querySelectorAll(".письмо-текст p");
+        
+        // Очищаем их перед новой печатью
+        параграфы.forEach(p => p.textContent = "");
+
+        for (let i = 0; i < параграфы.length; i++) {
+            const элемент = параграфы[i];
+            const текст = текстПисьма[i];
+            
+            // Печатаем каждую букву с задержкой
+            for (let j = 0; j < текст.length; j++) {
+                элемент.textContent += текст[j];
+                
+                // Прокручиваем вниз, если текст не влезает
+                const контейнер = document.getElementById("письмо-текст");
+                контейнер.scrollTop = контейнер.scrollHeight;
+
+                // Задержка между буквами (30 мс)
+                await new Promise(resolve => setTimeout(resolve, 30));
+            }
+            
+            // Пауза между абзацами (500 мс)
+            await new Promise(resolve => setTimeout(resolve, 500));
+        }
+        
+        печатает = false;
+    }
+</script>
+
+</body>
+</html>
